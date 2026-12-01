@@ -815,14 +815,22 @@
   line-cap: butt;
   line-color: @path-fill;
 
+  // The footway is drawn on the right of the riding direction, so it moves
+  // to the other side with oneway:bicycle=-1.
   line-width: @rdz17_path;
   line-offset: @rdz17_path/2 + @rdz17_cycle/2;
+  [oneway_bicycle='-1'] {
+    line-offset: -1 * (@rdz17_path/2 + @rdz17_cycle/2);
+  }
   [oneway='no'][oneway_bicycle='no'] {
     line-width: @rdz17_path; line-offset: @rdz17_path/2 + @rdz17_cycle*1.5/2;
   }
   [zoom>=18] {
     line-width: @rdz18_path;
     line-offset: @rdz18_path/2 + @rdz18_cycle/2;
+    [oneway_bicycle='-1'] {
+      line-offset: -1 * (@rdz18_path/2 + @rdz18_cycle/2);
+    }
     [oneway='no'][oneway_bicycle='no']{
       line-width: @rdz18_path; line-offset: @rdz18_path/2 + @rdz18_cycle*1.5/2;
     }
