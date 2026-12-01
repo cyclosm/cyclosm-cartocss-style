@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fix the printing guide's relative link to the GPX stylesheet.
 * Render surface=laterite as an unpaved surface. See #722.
 * Render buildings with lifecycle prefix. See #728.
+* Render oneway:bicycle=-1 and the footway side of segregated paths. See #733.
 
 
 ## v0.7.1
