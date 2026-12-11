@@ -2455,6 +2455,37 @@
     [zoom>=16] { line-width: @rdz16_motorway_trunk; }
     [zoom>=17] { line-width: @rdz17_motorway_trunk; }
     [zoom>=18] { line-width: @rdz18_motorway_trunk; }
+
+    // Trunk is rendered as motorway (views.sql): unpaved trunks get the same surface dashes as primary.
+    [zoom>=14] {
+      [surface_type='cyclocross'],
+      [surface_type='mtb'] {
+        surface/line-width: @rdz14_motorway_trunk;
+        [zoom>=15] { surface/line-width: @rdz15_motorway_trunk; }
+        [zoom>=16] { surface/line-width: @rdz16_motorway_trunk; }
+        [zoom>=17] { surface/line-width: @rdz17_motorway_trunk; }
+        [zoom>=18] { surface/line-width: @rdz18_motorway_trunk; }
+
+        [surface_type='cyclocross'] {
+          surface/line-opacity: 0.6;
+          surface/line-dasharray: 4,8;
+          [zoom>=16] { surface/line-dasharray: 6,12; }
+          [zoom>=17] { surface/line-dasharray: 8,16; }
+
+          surface/line-color: darken(@standard-fill, @surfaceDarker2); // Darken since it's white.
+          [can_bicycle='no'] { surface/line-color: lighten(@standard-nobicycle, @surfaceLighter1); }
+        }
+
+        [surface_type='mtb'] {
+          surface/line-dasharray: 10,5;
+          [zoom>=16] { surface/line-dasharray: 14,7; }
+          [zoom>=17] { surface/line-dasharray: 20,10; }
+
+          surface/line-color: darken(@standard-fill, @surfaceDarker1); // Darken since its white.
+          [can_bicycle='no'] { surface/line-color: lighten(@standard-nobicycle, @surfaceLighter2); }
+        }
+      }
+    }
   }
   [type='motorway_link'][zoom>=12] {
     line-cap: round;

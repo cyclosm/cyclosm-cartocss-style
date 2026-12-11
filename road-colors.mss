@@ -58,7 +58,7 @@
 
 @aeroway: #ddd;
 
-@surfaceDarker1: 10%;
+@surfaceDarker1: 13%;
 @surfaceLighter1: 20%;
-@surfaceDarker2: 20%;
+@surfaceDarker2: 24%;
 @surfaceLighter2: 30%;
