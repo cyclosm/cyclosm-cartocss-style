@@ -342,20 +342,32 @@ as on [https://cyclosm.org/](https://cyclosm.org/).
 
 ### Database indexes
 
-A few databases indexes can help speed up the queries to the PostgreSQL
-database. On [https://cyclosm.org/](https://cyclosm.org/), we are currently
-using:
+The following indexes can speed up queries on large databases.
 
-* all the indexes defined in the [`osmfr-cartocss`
+* All the indexes defined in the [`osmfr-cartocss`
     style](https://github.com/cquest/osmfr-cartocss/blob/9a7543eaee34fbb551e45550f3a14a7473639b17/create_index.sh).
 
-* an additional index for the bicycle routes:
+* Two partial spatial indexes matching the two branches of
+    `cyclosm_bicycle_routes` in [views.sql](../views.sql). The first covers
+    ordinary bicycle and MTB routes. The second limits list parsing to lines
+    with a semicolon in `route` or a cycling route's `network`.
 
-```
-create index planet_osm_bicycle_routes on planet_osm_line using gist(way) where route='bicycle' OR route='mtb';
+```sql
+CREATE INDEX planet_osm_bicycle_routes_single ON planet_osm_line USING gist (way)
+    WHERE route IN ('bicycle', 'mtb') AND (tags->'network' LIKE '%;%') IS NOT TRUE;
+
+CREATE INDEX planet_osm_bicycle_routes_multi ON planet_osm_line USING gist (way)
+    WHERE route LIKE '%;%'
+        OR (route IN ('bicycle', 'mtb') AND tags->'network' LIKE '%;%');
 ```
 
-* an additional index for the ferry lines:
+    When upgrading, build both indexes and rerun `views.sql` before deploying the
+    new style. The old `planet_osm_bicycle_routes` index alone cannot cover the
+    mixed routes query, which can lead to full table scans at low zooms. Once the
+    new style is in use, you can drop the old index. On a live database, use
+    `CREATE INDEX CONCURRENTLY` to allow updates during the builds.
+
+* An additional index for ferry lines
 
 ```
 create index planet_osm_line_ferry on planet_osm_line using gist (way) where route = 'ferry';

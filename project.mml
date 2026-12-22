@@ -770,10 +770,9 @@ Layer:
     <<: *osm2pgsql
     table: |-
       (
-        SELECT ST_Simplify(way, !pixel_width!/4, TRUE) AS way, route, tags->'network' AS type, tags->'state' AS state
-        FROM planet_osm_line
-        WHERE (route='bicycle' OR route='mtb')
-          AND tags->'network'='icn'
+        SELECT ST_Simplify(way, !pixel_width!/4, TRUE) AS way, route, network AS type, tags->'state' AS state
+        FROM cyclosm_bicycle_routes
+        WHERE network='icn'
           AND way && !bbox!
         ORDER BY z_order
       ) AS data
@@ -787,15 +786,11 @@ Layer:
     <<: *osm2pgsql
     table: |-
       (
-        SELECT ST_Simplify(way, !pixel_width!/4, TRUE) AS way, route, tags->'network' AS type, tags->'state' AS state
-        FROM planet_osm_line
-        WHERE (route='bicycle' OR route='mtb')
-          AND tags->'network' IN ('icn', 'ncn')
+        SELECT ST_Simplify(way, !pixel_width!/4, TRUE) AS way, route, network AS type, tags->'state' AS state
+        FROM cyclosm_bicycle_routes
+        WHERE network IN ('icn', 'ncn')
           AND way && !bbox!
-        ORDER BY CASE
-          WHEN tags->'network' = 'icn' THEN 0
-          WHEN tags->'network' = 'ncn' THEN 1
-        END DESC
+        ORDER BY priority DESC
       ) AS data
   geometry: linestring
   properties:
@@ -807,17 +802,12 @@ Layer:
     <<: *osm2pgsql
     table: |-
       (
-        SELECT ST_Simplify(way, !pixel_width!/4, TRUE) AS way, route, tags->'network' AS type, tags->'state' AS state
-        FROM planet_osm_line
-        WHERE (route='bicycle' OR route='mtb')
-          AND tags->'network' IN ('icn', 'ncn', 'rcn')
-          AND (NOT ((tags->'network') IS NOT NULL AND (tags->'network:type') IS NOT NULL AND (tags->'network' = 'rcn') AND tags->'network:type' = 'node_network'))
+        SELECT ST_Simplify(way, !pixel_width!/4, TRUE) AS way, route, network AS type, tags->'state' AS state
+        FROM cyclosm_bicycle_routes
+        WHERE network IN ('icn', 'ncn', 'rcn')
+          AND (network = 'rcn' AND tags->'network:type' = 'node_network') IS NOT TRUE
           AND way && !bbox!
-        ORDER BY CASE
-          WHEN tags->'network' = 'icn' THEN 0
-          WHEN tags->'network' = 'ncn' THEN 1
-          WHEN tags->'network' = 'rcn' THEN 2
-        END DESC
+        ORDER BY priority DESC
       ) AS data
   geometry: linestring
   properties:
@@ -832,16 +822,10 @@ Layer:
         SELECT * FROM (
           SELECT
             way,
-            COALESCE(tags->'network', 'lcn') AS type,
+            COALESCE(network, 'lcn') AS type,
             tags->'state' AS state,
-            CASE
-              WHEN tags->'network' = 'icn' THEN 0
-              WHEN tags->'network' = 'ncn' THEN 1
-              WHEN tags->'network' = 'rcn' THEN 2
-              WHEN tags->'network' = 'lcn' THEN 3
-              ELSE 4
-            END as priority
-          FROM planet_osm_line
+            priority
+          FROM cyclosm_bicycle_routes
           WHERE route='bicycle'
           UNION ALL
           SELECT way, 'lcn' as type, tags->'lcn' AS state, 4 as priority
@@ -860,16 +844,10 @@ Layer:
     <<: *osm2pgsql
     table: |-
       (
-        SELECT way, route, COALESCE(tags->'network', 'lcn') AS type, tags->'state' AS state
-        FROM planet_osm_line
+        SELECT way, route, COALESCE(network, 'lcn') AS type, tags->'state' AS state
+        FROM cyclosm_bicycle_routes
         WHERE route='mtb'
-        ORDER BY CASE
-          WHEN tags->'network' = 'icn' THEN 0
-          WHEN tags->'network' = 'ncn' THEN 1
-          WHEN tags->'network' = 'rcn' THEN 2
-          WHEN tags->'network' = 'lcn' THEN 3
-          ELSE 4
-        END DESC
+        ORDER BY priority DESC
       ) AS data
   geometry: linestring
   properties:
@@ -1253,11 +1231,10 @@ Layer:
     <<: *osm2pgsql
     table: |-
       (
-        SELECT way, route, tags->'network' AS type, ref, name, 1 as height, char_length(ref) AS width
-        FROM planet_osm_line
-        WHERE (route = 'bicycle' OR route = 'mtb')
-          AND (ref IS NOT NULL OR name IS NOT NULL)
-          AND (NOT ((tags->'network') IS NOT NULL AND (tags->'network:type') IS NOT NULL AND (tags->'network' = 'rcn') AND tags->'network:type' = 'node_network'))
+        SELECT way, route, network AS type, ref, name, 1 as height, char_length(ref) AS width
+        FROM cyclosm_bicycle_routes
+        WHERE (ref IS NOT NULL OR name IS NOT NULL)
+          AND (network = 'rcn' AND tags->'network:type' = 'node_network') IS NOT TRUE
       ) AS data
   geometry: linestring
   properties:
