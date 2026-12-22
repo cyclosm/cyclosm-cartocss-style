@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Render surface=laterite as an unpaved surface. See #722.
 * Render buildings with lifecycle prefix. See #728.
 * Render oneway:bicycle=-1 and the footway side of segregated paths. See #733.
+* Render bicycle and MTB routes with semicolon-separated `route` or `network`
+    values. Reapply `views.sql` and update the [route indexes](docs/INSTALL.md#database-indexes).
+    See #693.
 
 
 ## v0.7.1

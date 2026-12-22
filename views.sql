@@ -202,6 +202,36 @@ CREATE VIEW cyclosm_ways AS
 
 ----------------------------------------------------------------------
 
+DROP VIEW IF EXISTS cyclosm_bicycle_routes;
+CREATE VIEW cyclosm_bicycle_routes AS
+    SELECT way, route, network, tags, ref, name, z_order,
+        COALESCE(array_position(ARRAY['icn', 'ncn', 'rcn', 'lcn'], network) - 1, 4) AS priority
+    FROM (
+        -- Keep these two disjoint predicates in sync with the partial indexes
+        -- in docs/INSTALL.md. Ordinary routes never need a regular expression.
+        SELECT way, route, tags->'network' AS network, tags, ref, name, z_order
+        FROM planet_osm_line
+        WHERE route IN ('bicycle', 'mtb') AND (tags->'network' LIKE '%;%') IS NOT TRUE
+
+        UNION ALL
+
+        -- Match the first cycling token in each list independently. This keeps
+        -- one row per geometry even if multiple cycling values are present.
+        SELECT way,
+            substring(route FROM '(?:^|;)\s*(bicycle|mtb)\s*(?:;|$)') AS route,
+            COALESCE(
+                substring(tags->'network' FROM '(?:^|;)\s*(icn|ncn|rcn|lcn)\s*(?:;|$)'),
+                tags->'network'
+            ) AS network,
+            tags, ref, name, z_order
+        FROM planet_osm_line
+        WHERE route LIKE '%;%'
+            OR (route IN ('bicycle', 'mtb') AND tags->'network' LIKE '%;%')
+    ) AS routes
+    WHERE route IS NOT NULL;
+
+----------------------------------------------------------------------
+
 DROP VIEW IF EXISTS cyclosm_amenities_point;
 CREATE VIEW cyclosm_amenities_point AS
     SELECT
